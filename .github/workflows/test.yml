@@ -36,3 +36,19 @@ jobs:
           node-version: 24
           package-manager-cache: false
       - run: npm test
+
+  # The one check that main's ruleset requires, so auto-merge waits for the
+  # packing, smoke and unit tests.
+  all-pass:
+    name: All checks pass
+    if: always()
+    needs: [build, unit-test]
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Check the job results
+        env:
+          RESULTS: ${{ toJSON(needs.*.result) }}
+        run: |
+          echo "$RESULTS"
+          echo "$RESULTS" | jq -e 'all(. == "success")'
